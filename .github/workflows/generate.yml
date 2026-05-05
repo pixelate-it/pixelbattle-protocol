@@ -4,13 +4,15 @@ on:
   push:
     paths:
       - ".github/workflows/generate.yml"
-      - "generate.sh"
       - "proto/**"
+      - "buf.yaml"
+      - "buf.gen.yaml"
   pull_request:
     paths:
       - ".github/workflows/generate.yml"
-      - "generate.sh"
       - "proto/**"
+      - "buf.yaml"
+      - "buf.gen.yaml"
 
 permissions:
   contents: write
@@ -18,41 +20,38 @@ permissions:
 jobs:
   generate:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Checkout Branch
+      - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Cache Buf
+        uses: actions/cache@v4
         with:
-          persist-credentials: false
+          path: ~/.cache/buf
+          key: ${{ runner.os }}-buf
 
-      - name: Install protobuf compiler
-        run: sudo apt-get update && sudo apt-get install -y protobuf-compiler
-
-      - name: Setup Go
-        uses: actions/setup-go@v6
-        with:
-          go-version: "1.26"
-
-      - name: Install Go plugins
+      - name: Install Buf
         run: |
-          go install google.golang.org/protobuf/cmd/protoc-gen-go@latest
+          curl -sSL \
+            https://github.com/bufbuild/buf/releases/latest/download/buf-Linux-x86_64 \
+            -o /usr/local/bin/buf
+          chmod +x /usr/local/bin/buf
 
-      - name: Add GOPATH to PATH
-        run: echo "$(go env GOPATH)/bin" >> $GITHUB_PATH
+      - name: Clean generated
+        run: rm -rf generated
 
-      - name: Install protobufjs
-        run: npm install -g protobufjs protobufjs-cli
+      - name: Generate code with Buf
+        run: buf generate
 
-      - name: Generate TypeScript
-        run: |
-          chmod +x generate.sh
-          ./generate.sh
-
-      - name: Commit Changes
+      - name: Commit generated code
         if: github.ref == 'refs/heads/main'
         run: |
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git remote set-url origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
-          git add --force generated/
-          git commit -m "Autogenerate protobuf" || echo "No changes"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          git add generated/
+
+          git commit -m "chore: buf generate protobuf" || echo "No changes"
+
           git push

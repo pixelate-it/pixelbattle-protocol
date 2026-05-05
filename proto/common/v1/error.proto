@@ -1,16 +1,16 @@
 syntax = "proto3";
 
-package common;
+package common.v1;
 option go_package = "github.com/pixelate-it/pixelbattle-protobuf/generated/go/common";
 
 enum ErrorCode {
-    UNKNOWN = 0;
+    ERROR_CODE_UNSPECIFIED = 0;
 
-    PIXEL_NOT_FOUND = 100;
-    PIXEL_OUT_OF_BOUNDS = 101;
+    ERROR_CODE_PIXEL_NOT_FOUND = 100;
+    ERROR_CODE_PIXEL_OUT_OF_BOUNDS = 101;
 
-    USER_NOT_FOUND = 200;
-    USER_COOLDOWN = 201;
+    ERROR_CODE_USER_NOT_FOUND = 200;
+    ERROR_CODE_USER_COOLDOWN = 201;
 }
 
 message Error {
