@@ -1,0 +1,36 @@
+name: Protobuf checks
+
+on:
+  push:
+    paths:
+      - ".github/workflows/generate.yml"
+      - "proto/**"
+      - "buf.yaml"
+      - "buf.gen.yaml"
+  pull_request:
+    paths:
+      - ".github/workflows/generate.yml"
+      - "proto/**"
+      - "buf.yaml"
+      - "buf.gen.yaml"
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Buf
+        run: |
+          curl -sSL \
+            https://github.com/bufbuild/buf/releases/latest/download/buf-Linux-x86_64 \
+            -o /usr/local/bin/buf
+          chmod +x /usr/local/bin/buf
+
+      - run: buf lint
+
+      - run: buf breaking --against '.git#branch=main'
