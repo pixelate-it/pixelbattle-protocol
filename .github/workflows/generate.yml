@@ -3,14 +3,14 @@ name: Generate Protobuf
 on:
   push:
     paths:
-      - '.github/workflows/generate.yml'
-      - 'generate.sh'
-      - 'proto/**'
+      - ".github/workflows/generate.yml"
+      - "generate.sh"
+      - "proto/**"
   pull_request:
     paths:
-      - '.github/workflows/generate.yml'
-      - 'generate.sh'
-      - 'proto/**'
+      - ".github/workflows/generate.yml"
+      - "generate.sh"
+      - "proto/**"
 
 permissions:
   contents: write
@@ -20,9 +20,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Branch
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
         with:
           persist-credentials: false
+
+      - name: Install protobuf compiler
+        run: sudo apt-get update && sudo apt-get install -y protobuf-compiler
+
+      - name: Setup Go
+        uses: actions/setup-go@v6
+        with:
+          go-version: "1.26"
+
+      - name: Install Go plugins
+        run: |
+          go install google.golang.org/protobuf/cmd/protoc-gen-go@latest
+
+      - name: Add GOPATH to PATH
+        run: echo "$(go env GOPATH)/bin" >> $GITHUB_PATH
 
       - name: Install protobufjs
         run: npm install -g protobufjs protobufjs-cli

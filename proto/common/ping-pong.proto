@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package common;
+option go_package = "github.com/pixelate-it/pixelbattle-protobuf/generated/go/common";
+
+message Ping {
+    int64 senderSendTime = 1;
+}
+
+message Pong {
+    int64 senderSendTime = 1; 
+    int64 receiverReceiveTime = 2; 
+    int64 receiverSendTime = 3;  
+}
