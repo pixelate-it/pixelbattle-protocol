@@ -2,17 +2,7 @@ name: Protobuf checks
 
 on:
   push:
-    paths:
-      - ".github/workflows/generate.yml"
-      - "proto/**"
-      - "buf.yaml"
-      - "buf.gen.yaml"
   pull_request:
-    paths:
-      - ".github/workflows/generate.yml"
-      - "proto/**"
-      - "buf.yaml"
-      - "buf.gen.yaml"
 
 permissions:
   contents: write
