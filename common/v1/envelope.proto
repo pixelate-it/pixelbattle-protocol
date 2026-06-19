@@ -1,7 +1,6 @@
 syntax = "proto3";
 
 package common.v1;
-option go_package = "github.com/pixelate-it/pixelbattle-protobuf/generated/go/common";
 
 import "common/v1/ping_pong.proto";
 import "canvas/v1/pixel.proto";
@@ -21,14 +20,14 @@ message Envelope {
 }
 
 message ClientMessage {
-    oneof msg {
+    oneof op {
         canvas.v1.Pixel pixel = 1;
         Ping ping = 2;
     }
 }
 
 message ServerMessage {
-    oneof msg {
+    oneof op {
         canvas.v1.Pixel pixel = 1;
         Pong pong = 2;
     }
