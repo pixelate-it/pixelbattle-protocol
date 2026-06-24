@@ -1,0 +1,10 @@
+syntax = "proto3";
+
+package common.v1;
+
+message GameState {
+    optional string name = 1;
+    optional uint32 cooldown = 2;
+    optional bool ended = 3;
+    optional uint32 online = 4;
+}
