@@ -6,6 +6,7 @@ import "canvas/v1/pixel.proto";
 import "common/v1/error.proto";
 import "common/v1/game.proto";
 import "common/v1/ping_pong.proto";
+import "common/v1/user.proto";
 
 message Envelope {
     uint32 id = 1;
@@ -32,5 +33,6 @@ message ServerMessage {
         canvas.v1.Pixel pixel = 1;
         Pong pong = 2;
         GameState state = 3;
+        UserState user = 4;
     }
 }
