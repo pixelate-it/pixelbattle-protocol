@@ -7,4 +7,10 @@ message GameState {
     optional uint32 cooldown = 2;
     optional bool ended = 3;
     optional uint32 online = 4;
+    optional Canvas canvas = 5;
+}
+
+message Canvas {
+    uint32 width = 1;
+    uint32 height = 2;
 }
