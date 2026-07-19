@@ -6,3 +6,11 @@ message Pixel {
     uint32 id = 1;
     uint32 color = 2;
 }
+
+message Fill {
+    uint32 start_x = 1;
+    uint32 start_y = 2;
+    uint32 end_x = 3;
+    uint32 end_y = 4;
+    uint32 color = 5;
+}

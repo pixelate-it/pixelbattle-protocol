@@ -34,5 +34,6 @@ message ServerMessage {
         Pong pong = 2;
         GameState state = 3;
         UserState user = 4;
+        Fill fill = 5;
     }
 }
