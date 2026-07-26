@@ -10,6 +10,8 @@ enum ErrorCode {
 
     ERROR_CODE_USER_NOT_FOUND = 200;
     ERROR_CODE_USER_COOLDOWN = 201;
+
+    ERROR_CODE_GAME_NOT_RUNNING = 300;
 }
 
 message Error {
