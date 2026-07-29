@@ -7,6 +7,13 @@ message Pixel {
     uint32 color = 2;
 }
 
+// Many scattered pixels changing at once, as one frame rather than one frame
+// each. A Fill covers a rectangle; this covers everything that is not one - a
+// moderator rollback today, and any future sweep over arbitrary pixels.
+message Batch {
+    repeated Pixel pixels = 1;
+}
+
 message Fill {
     uint32 start_x = 1;
     uint32 start_y = 2;

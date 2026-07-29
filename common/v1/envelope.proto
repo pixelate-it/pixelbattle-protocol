@@ -35,6 +35,7 @@ message ServerMessage {
         GameState state = 3;
         UserState user = 4;
         Fill fill = 5;
+        Batch batch = 7;
     }
 
     // Only set on the correlated ack sent back to the placing user, never on
