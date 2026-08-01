@@ -32,6 +32,20 @@ export const SocketCloseCode = {
     /** Client: no pong/pixel ack received in time; the connection is
      * presumed dead and is closed (then reconnected) by the client itself. */
     CLIENT_ACK_TIMEOUT: 4000,
+    /**
+     * Client: the server refused an operation as unauthenticated while this
+     * client holds a session it believes is valid.
+     *
+     * A connection's identity is fixed at the upgrade - the token is verified
+     * once, when the socket opens - so a client whose access token expired
+     * between page load and a reconnect stays unauthenticated for the life of
+     * that socket, however fresh its cookie becomes afterwards. The only way
+     * back is a new connection, which is what this code announces: the client
+     * has refreshed its token and is reconnecting to present it. Expected and
+     * harmless, like SERVICE_RESTART, and bounded by the client so a session
+     * that cannot be recovered does not turn into a reconnect loop.
+     */
+    CLIENT_REAUTH: 4001,
     /** Client: failed to parse or solve the proof-of-work handshake. */
     CLIENT_POW_FAILED: 4008
 } as const;
