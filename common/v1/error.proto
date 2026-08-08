@@ -7,6 +7,11 @@ enum ErrorCode {
 
     ERROR_CODE_PIXEL_NOT_FOUND = 100;
     ERROR_CODE_PIXEL_OUT_OF_BOUNDS = 101;
+    // The season restricts which colors may be placed, and this was not one of
+    // them. Carries the allowed set, so a client whose palette has drifted -
+    // an open tab from before the season started, a stale cache - can correct
+    // itself rather than let the player keep picking colors that get refused.
+    ERROR_CODE_PIXEL_COLOR_NOT_ALLOWED = 102;
 
     ERROR_CODE_USER_NOT_FOUND = 200;
     ERROR_CODE_USER_COOLDOWN = 201;
@@ -21,7 +26,14 @@ message Error {
     oneof details {
         CooldownData cooldown = 10;
         BoundsData bounds = 11;
+        PaletteData palette = 12;
     }
+}
+
+// The colors a season allows, as 0x00RRGGBB. Sent with a refusal so the client
+// can resync a palette that no longer matches the season's.
+message PaletteData {
+    repeated uint32 colors = 1;
 }
 
 message CooldownData {
