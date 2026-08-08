@@ -4,4 +4,17 @@ package common.v1;
 
 message UserState {
     optional uint64 banned = 1;
+
+    // When this connection's placement cooldown runs out, in the server's own
+    // clock (pair it with the envelope's `timestamp` to read it as a duration,
+    // the same way a pixel ack's CooldownData is read).
+    //
+    // Sent once, on connect, and only when a cooldown is actually owed. A
+    // client that has just reloaded has lost whatever countdown it was showing
+    // - the store is in memory - and without this it learns about the wait the
+    // only other way there is: by placing a pixel and being refused. One
+    // wasted click after every refresh.
+    //
+    // Absent means "nothing owed", not "unknown": the server always knows.
+    optional int64 cooldown_until = 2;
 }
