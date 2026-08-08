@@ -1,0 +1,62 @@
+syntax = "proto3";
+
+package common.v1;
+
+import "common/v1/error.proto";
+
+// What one of the season's game modes is doing right now.
+//
+// Carried on a *full* GameState - the one with `canvas` on it - and nowhere
+// else. `repeated` cannot be optional in proto3, so an empty list on a partial
+// payload (the online heartbeat, which sets only `online`) is
+// indistinguishable from "this season runs no modes"; clients read the list
+// only when the payload is a full one, which is the rule `canvas` and
+// `ends_at` already follow.
+//
+// The list is the modes running *now*, not the ones the season was scheduled
+// with. A mode stopped mid-season leaves it and one switched on mid-season
+// appears in it, and for a client that is already connected this is the only
+// notice either happened.
+//
+// Typed rather than a JSON string in a `string state = 2`, which was the other
+// candidate. The argument for JSON was that a new mode would not drag the
+// submodule, both regenerations and a frontend release along with it - but a
+// new mode already changes `pixelbattle-shared`, because that is where the
+// manifest a client renders it from lives, and a client that cannot name or
+// describe a mode has nothing to show anyway. So the schema was being given up
+// for a release that has to happen regardless.
+message ModeState {
+    // Registry id: "palette", "infection", "decay". Always set.
+    //
+    // A build too old to know the id still learns that a mode by that name is
+    // running, which is enough to ask GET /game/modes what it is rather than
+    // showing the player a season behaving in ways nothing accounts for.
+    string id = 1;
+
+    // Absent for a mode with nothing to say - Entropy has no state beyond the
+    // settings the season was scheduled with, and those come over HTTP.
+    oneof state {
+        PaletteData palette = 10;
+        InfectionState infection = 11;
+    }
+}
+
+message InfectionState {
+    // Pixels the blot is currently holding.
+    //
+    // The mode's own count, which is also the one its growth rate is computed
+    // from - so the figure a player is shown is the figure the game is acting
+    // on. It can lag curing: the mode learns a pixel was painted over when it
+    // next touches it, so between compactions this reads slightly high.
+    uint32 infected = 1;
+
+    // When the next outbreak is due, in the server's clock (pair it with the
+    // envelope's `timestamp` to read it as a duration, the way a cooldown
+    // deadline is read).
+    //
+    // Set only while the canvas is clear. The blot coming back is the whole
+    // reason it is not in a player's interest to wipe it out, and a mechanic
+    // that only announces itself by happening is one players learn by losing
+    // to it.
+    optional int64 respawn_at = 2;
+}
