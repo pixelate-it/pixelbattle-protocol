@@ -38,6 +38,7 @@ message ModeState {
     oneof state {
         PaletteData palette = 10;
         InfectionState infection = 11;
+        InflationState inflation = 12;
     }
 }
 
@@ -59,4 +60,25 @@ message InfectionState {
     // that only announces itself by happening is one players learn by losing
     // to it.
     optional int64 respawn_at = 2;
+}
+
+message InflationState {
+    // Side of the canvas right now, and the frame it may never grow past.
+    // Both sides, because the canvas this mode runs is always square.
+    uint32 side = 1;
+    uint32 max_side = 2;
+
+    // What the largest single holding is, in tenths of a percent of the whole
+    // canvas. Tenths rather than a float: it is a figure on a panel, and the
+    // wire has no business carrying more precision than the panel shows.
+    //
+    // Deliberately anonymous. The share and the countdown are what a player
+    // decides against; naming the holder would mostly serve whoever wanted to
+    // paint over exactly their block.
+    uint32 share = 3;
+
+    // When the canvas is cut down by one step, in the server's clock. Absent
+    // while the share is holding - the countdown exists only when it is
+    // needed, so absent is "not falling" rather than "unknown".
+    optional int64 shrink_at = 4;
 }
