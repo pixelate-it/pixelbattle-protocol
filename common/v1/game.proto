@@ -40,4 +40,16 @@ message Canvas {
     // canvas' local addressing into a stable one. Gone with the addressing
     // they corrected: a pixel now carries a coordinate that no resize moves.
     reserved 3, 4;
+
+    // The canvas' top-left corner, in the same signed coordinates every pixel
+    // is named by. Negative once a season has been expanded leftwards or
+    // upwards.
+    //
+    // Not the same thing as the retired origin above, which was a translation
+    // to apply. This is a place: with width and height it says which part of
+    // the plane the canvas currently covers, which is what a renderer needs to
+    // know where the served image starts and what a client needs to tell an
+    // in-bounds coordinate from one nobody can paint.
+    sint32 min_x = 5;
+    sint32 min_y = 6;
 }
