@@ -41,5 +41,23 @@ message CooldownData {
 }
 
 message BoundsData {
-    int32 max = 1;
+    // A pixel used to be addressed by an offset against a fixed origin, so a
+    // single scalar bound could say everything there was to say about where
+    // one could land. A coordinate does not work that way: the window it has
+    // to fall inside has a corner as well as a size, and that corner is
+    // signed once a season has been expanded left or up. `max` could not
+    // express any of that - not the corner, not the two axes separately -
+    // and had been stuck at a pre-expansion value for exactly that reason.
+    reserved 1;
+    reserved "max";
+
+    // The window a valid pixel must fall inside - the same shape `Canvas`
+    // describes elsewhere, and for the same reason: a size alone cannot say
+    // which part of the plane the canvas covers. Duplicated here rather than
+    // imported from game.proto, which already imports mode.proto, which
+    // already imports this file - protobuf has no way to break that cycle.
+    uint32 width = 2;
+    uint32 height = 3;
+    sint32 min_x = 4;
+    sint32 min_y = 5;
 }
