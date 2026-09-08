@@ -17,4 +17,15 @@ message UserState {
     //
     // Absent means "nothing owed", not "unknown": the server always knows.
     optional int64 cooldown_until = 2;
+
+    // The `UserRole` (see the app's own enum - not mirrored here, since this
+    // schema is shared with molten's Go side and nothing there reads a
+    // player's role) this account now holds.
+    //
+    // Sent once, the moment an admin changes it, straight to that player's
+    // live socket - a role is read once at connect (`SocketConnection.user`
+    // is fixed at the upgrade, same as every other field on it) and would
+    // otherwise only take effect on that socket's next reconnect. Absent
+    // everywhere else `UserState` is sent, since nothing else changes it.
+    optional uint32 role = 3;
 }
