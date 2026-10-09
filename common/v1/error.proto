@@ -15,6 +15,10 @@ enum ErrorCode {
 
     ERROR_CODE_USER_NOT_FOUND = 200;
     ERROR_CODE_USER_COOLDOWN = 201;
+    // The player is banned. Its own code because a client told only "try
+    // again" has a player clicking forever without being told why - and a ban
+    // issued while their socket was down never reaches their profile store.
+    ERROR_CODE_USER_BANNED = 202;
 
     ERROR_CODE_GAME_NOT_RUNNING = 300;
 }

@@ -30,6 +30,16 @@ message GameState {
     // payload, which is why it is only to be read off a full one. See
     // ModeState.
     repeated ModeState modes = 9;
+
+    // Which game this state describes, and the rest of what a client otherwise
+    // only learns from `GET /game` at page load. Without them a tab left open
+    // across a season change kept the old season's id, its time range and its
+    // tags setting for as long as it stayed open. Full payloads only, like
+    // `canvas`; `started_at`/`ended_at` are absent until they have happened.
+    optional uint64 id = 10;
+    optional int64 started_at = 11;
+    optional int64 ended_at = 12;
+    optional bool tags_enabled = 13;
 }
 
 message Canvas {

@@ -14,13 +14,20 @@
  * throws. That range restriction only applies to what a browser can *send*
  * from its own script, not to what it can *receive* (a server has no such
  * restriction) - so codes the *client* closes itself with belong in
- * 4000-4999, while codes the *server* initiates are free to use the wider
- * 1000-2999 range without colliding with that client-owned space.
+ * 4000-4099, while codes the *server* initiates use the RFC range where one
+ * fits and 4100-4999 where none does (`TRY_AGAIN`: the RFC has no "refused,
+ * retry, not your fault" that is not already taken here). The split at 4100
+ * is what keeps the two from colliding.
  */
 export const SocketCloseCode = {
     /** Server: this connection was superseded by a newer login for the
-     * same user. The frontend does not reconnect on this code. */
-    DUPLICATE_SESSION: 1000,
+     * same user. The frontend does not reconnect on this code.
+     *
+     * Private, not 1000. 1000 is "normal closure", which anything between
+     * the two ends may send - a proxy or tunnel closing cleanly when its
+     * origin drops - and a client that read it as "another tab took over"
+     * stayed down for good over an ordinary hiccup. */
+    DUPLICATE_SESSION: 4101,
     /** Server: routine session-lifetime rotation (see the `rotation`
      * settings in the backend's websocket plugin). Expected and harmless -
      * the frontend reconnects immediately without surfacing an error. */
@@ -28,6 +35,20 @@ export const SocketCloseCode = {
     /** Server: this IP is in an escalating anti-abuse lockout. A
      * reconnect attempt will likely be rejected again until it expires. */
     LOCKED_OUT: 1013,
+    /**
+     * Server: the connection was refused or dropped for something the player
+     * did not do - a proof of work that ran out of time, an address-wide
+     * message rate shared by everybody behind one NAT, an operation backlog,
+     * the per-address connection cap. Not a strike. The frontend reconnects
+     * after a backoff.
+     *
+     * These used to close with a bare 1008, which is also what a real
+     * protocol breach (a wrong nonce, a per-socket flood) closes with, and a
+     * client cannot tell the two apart - so it treated every one as a breach
+     * and stopped reconnecting. Above 4099 so it can never collide with a
+     * code the client closes itself with (4000-4099).
+     */
+    TRY_AGAIN: 4100,
 
     /** Client: no pong/pixel ack received in time; the connection is
      * presumed dead and is closed (then reconnected) by the client itself. */
