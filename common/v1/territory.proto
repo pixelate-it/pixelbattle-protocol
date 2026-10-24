@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+package common.v1;
+
+// Sectors whose holder changed at a territory sample.
+//
+// Sent only when something changed, and only the changes - a sample is taken
+// every minute and most of them move nothing. Holders only ever change at a
+// sample, so a client that loaded the map over HTTP and applies these stays
+// exact on who holds what without polling. Shares and scores move every
+// sample and are not here: they are standings, read over HTTP while somebody
+// is looking at them.
+//
+// A sector is a square of the season's `sectorSize` pixels, named by
+// floor(coordinate / sectorSize) on each axis - the same signed system a
+// pixel is named in, divided down.
+message TerritoryUpdate {
+    // The sample's instant, in the server's clock.
+    int64 sampled_at = 1;
+
+    repeated SectorHolder changed = 2;
+}
+
+message SectorHolder {
+    sint32 x = 1;
+    sint32 y = 2;
+
+    // The tag now holding it; absent when the sector has become nobody's.
+    optional uint64 holder = 3;
+}
