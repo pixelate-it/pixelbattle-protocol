@@ -3,65 +3,47 @@ syntax = "proto3";
 package common.v1;
 
 enum ErrorCode {
-    ERROR_CODE_UNSPECIFIED = 0;
+  ERROR_CODE_UNSPECIFIED = 0;
 
-    ERROR_CODE_PIXEL_NOT_FOUND = 100;
-    ERROR_CODE_PIXEL_OUT_OF_BOUNDS = 101;
-    // The season restricts which colors may be placed, and this was not one of
-    // them. Carries the allowed set, so a client whose palette has drifted -
-    // an open tab from before the season started, a stale cache - can correct
-    // itself rather than let the player keep picking colors that get refused.
-    ERROR_CODE_PIXEL_COLOR_NOT_ALLOWED = 102;
+  ERROR_CODE_PIXEL_NOT_FOUND = 100;
+  ERROR_CODE_PIXEL_OUT_OF_BOUNDS = 101;
+  ERROR_CODE_PIXEL_COLOR_NOT_ALLOWED = 102;
 
-    ERROR_CODE_USER_NOT_FOUND = 200;
-    ERROR_CODE_USER_COOLDOWN = 201;
-    // The player is banned. Its own code because a client told only "try
-    // again" has a player clicking forever without being told why - and a ban
-    // issued while their socket was down never reaches their profile store.
-    ERROR_CODE_USER_BANNED = 202;
+  ERROR_CODE_USER_NOT_FOUND = 200;
+  ERROR_CODE_USER_COOLDOWN = 201;
+  ERROR_CODE_USER_BANNED = 202;
 
-    ERROR_CODE_GAME_NOT_RUNNING = 300;
+  ERROR_CODE_GAME_NOT_RUNNING = 300;
 }
 
 message Error {
-    ErrorCode code = 1;
-    optional string message = 2;
+  ErrorCode code = 1;
+  optional string message = 2;
 
-    oneof details {
-        CooldownData cooldown = 10;
-        BoundsData bounds = 11;
-        PaletteData palette = 12;
-    }
+  oneof details {
+    CooldownData cooldown = 10;
+    BoundsData bounds = 11;
+    PaletteData palette = 12;
+  }
 }
 
-// The colors a season allows, as 0x00RRGGBB. Sent with a refusal so the client
-// can resync a palette that no longer matches the season's.
+// Allowed colors encoded as 0x00RRGGBB.
 message PaletteData {
-    repeated uint32 colors = 1;
+  repeated uint32 colors = 1;
 }
 
 message CooldownData {
-    int64 until = 1;
+  // Deadline on the server clock in Unix milliseconds.
+  int64 until = 1;
 }
 
+// Current canvas bounds. This shape avoids a circular import with game.proto.
 message BoundsData {
-    // A pixel used to be addressed by an offset against a fixed origin, so a
-    // single scalar bound could say everything there was to say about where
-    // one could land. A coordinate does not work that way: the window it has
-    // to fall inside has a corner as well as a size, and that corner is
-    // signed once a season has been expanded left or up. `max` could not
-    // express any of that - not the corner, not the two axes separately -
-    // and had been stuck at a pre-expansion value for exactly that reason.
-    reserved 1;
-    reserved "max";
+  reserved 1;
+  reserved "max";
 
-    // The window a valid pixel must fall inside - the same shape `Canvas`
-    // describes elsewhere, and for the same reason: a size alone cannot say
-    // which part of the plane the canvas covers. Duplicated here rather than
-    // imported from game.proto, which already imports mode.proto, which
-    // already imports this file - protobuf has no way to break that cycle.
-    uint32 width = 2;
-    uint32 height = 3;
-    sint32 min_x = 4;
-    sint32 min_y = 5;
+  uint32 width = 2;
+  uint32 height = 3;
+  sint32 min_x = 4;
+  sint32 min_y = 5;
 }

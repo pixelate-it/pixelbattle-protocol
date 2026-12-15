@@ -9,39 +9,40 @@ import "common/v1/pixel.proto";
 import "common/v1/territory.proto";
 import "common/v1/user.proto";
 
+// One binary WebSocket frame after the handshake.
 message Envelope {
-    uint32 id = 1;
-    int64 timestamp = 2;
-    optional uint32 correlation_id = 3;
+  uint32 id = 1;
+  // Time on the sending peer, in Unix milliseconds.
+  int64 timestamp = 2;
+  // Request ID echoed by a response. Absent on broadcasts.
+  optional uint32 correlation_id = 3;
 
-    oneof payload {
-        ClientMessage client = 10;
-        ServerMessage server = 11;
+  oneof payload {
+    ClientMessage client = 10;
+    ServerMessage server = 11;
 
-        Error error = 100;
-    }
+    Error error = 100;
+  }
 }
 
 message ClientMessage {
-    oneof op {
-        Pixel pixel = 1;
-        Ping ping = 2;
-    }
+  oneof op {
+    Pixel pixel = 1;
+    Ping ping = 2;
+  }
 }
 
 message ServerMessage {
-    oneof op {
-        Pixel pixel = 1;
-        Pong pong = 2;
-        GameState state = 3;
-        UserState user = 4;
-        Fill fill = 5;
-        Batch batch = 7;
-        TerritoryUpdate territory = 8;
-    }
+  oneof op {
+    Pixel pixel = 1;
+    Pong pong = 2;
+    GameState state = 3;
+    UserState user = 4;
+    Fill fill = 5;
+    Batch batch = 7;
+    TerritoryUpdate territory = 8;
+  }
 
-    // Only set on the correlated ack sent back to the placing user, never on
-    // the uncorrelated broadcast copy - the cooldown deadline is authoritative
-    // per-user state, not something other clients need to see.
-    optional CooldownData cooldown = 6;
+  // Only on the placing user's acknowledgement.
+  optional CooldownData cooldown = 6;
 }

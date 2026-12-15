@@ -4,81 +4,33 @@ package common.v1;
 
 import "common/v1/error.proto";
 
-// What one of the season's game modes is doing right now.
-//
-// Carried on a *full* GameState - the one with `canvas` on it - and nowhere
-// else. `repeated` cannot be optional in proto3, so an empty list on a partial
-// payload (the online heartbeat, which sets only `online`) is
-// indistinguishable from "this season runs no modes"; clients read the list
-// only when the payload is a full one, which is the rule `canvas` and
-// `ends_at` already follow.
-//
-// The list is the modes running *now*, not the ones the season was scheduled
-// with. A mode stopped mid-season leaves it and one switched on mid-season
-// appears in it, and for a client that is already connected this is the only
-// notice either happened.
-//
-// Typed rather than a JSON string in a `string state = 2`, which was the other
-// candidate. The argument for JSON was that a new mode would not drag the
-// submodule, both regenerations and a frontend release along with it - but a
-// new mode already changes `pixelbattle-shared`, because that is where the
-// manifest a client renders it from lives, and a client that cannot name or
-// describe a mode has nothing to show anyway. So the schema was being given up
-// for a release that has to happen regardless.
+// An active mode identified by its registry string. Some modes carry no additional state.
 message ModeState {
-    // Registry id: "palette", "infection", "decay". Always set.
-    //
-    // A build too old to know the id still learns that a mode by that name is
-    // running, which is enough to ask GET /game/modes what it is rather than
-    // showing the player a season behaving in ways nothing accounts for.
-    string id = 1;
+  string id = 1;
 
-    // Absent for a mode with nothing to say - Entropy has no state beyond the
-    // settings the season was scheduled with, and those come over HTTP.
-    oneof state {
-        PaletteData palette = 10;
-        InfectionState infection = 11;
-        InflationState inflation = 12;
-    }
+  oneof state {
+    PaletteData palette = 10;
+    InfectionState infection = 11;
+    InflationState inflation = 12;
+  }
 }
 
 message InfectionState {
-    // Pixels the blot is currently holding.
-    //
-    // The mode's own count, which is also the one its growth rate is computed
-    // from - so the figure a player is shown is the figure the game is acting
-    // on. It can lag curing: the mode learns a pixel was painted over when it
-    // next touches it, so between compactions this reads slightly high.
-    uint32 infected = 1;
+  // Latest count reported by the mode.
+  uint32 infected = 1;
 
-    // When the next outbreak is due, in the server's clock (pair it with the
-    // envelope's `timestamp` to read it as a duration, the way a cooldown
-    // deadline is read).
-    //
-    // Set only while the canvas is clear. The blot coming back is the whole
-    // reason it is not in a player's interest to wipe it out, and a mechanic
-    // that only announces itself by happening is one players learn by losing
-    // to it.
-    optional int64 respawn_at = 2;
+  // Next outbreak on the server clock while the canvas is clear.
+  optional int64 respawn_at = 2;
 }
 
 message InflationState {
-    // Side of the canvas right now, and the frame it may never grow past.
-    // Both sides, because the canvas this mode runs is always square.
-    uint32 side = 1;
-    uint32 max_side = 2;
+  // Current and maximum side lengths of the square canvas.
+  uint32 side = 1;
+  uint32 max_side = 2;
 
-    // What the largest single holding is, in tenths of a percent of the whole
-    // canvas. Tenths rather than a float: it is a figure on a panel, and the
-    // wire has no business carrying more precision than the panel shows.
-    //
-    // Deliberately anonymous. The share and the countdown are what a player
-    // decides against; naming the holder would mostly serve whoever wanted to
-    // paint over exactly their block.
-    uint32 share = 3;
+  // Largest holding as tenths of a percent of the whole canvas.
+  uint32 share = 3;
 
-    // When the canvas is cut down by one step, in the server's clock. Absent
-    // while the share is holding - the countdown exists only when it is
-    // needed, so absent is "not falling" rather than "unknown".
-    optional int64 shrink_at = 4;
+  // Server deadline, present only during a countdown.
+  optional int64 shrink_at = 4;
 }

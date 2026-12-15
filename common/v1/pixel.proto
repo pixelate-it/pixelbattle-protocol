@@ -2,27 +2,22 @@ syntax = "proto3";
 
 package common.v1;
 
-// A pixel is named by a signed (x, y) fixed to the canvas' top-left corner as
-// the season started. Art painted into space added on the left or top has
-// negative coordinates - ordinary, not exceptional.
+// Coordinates are relative to the original top-left corner. They can be negative.
 message Pixel {
-    sint32 x = 1;
-    sint32 y = 2;
-    uint32 color = 3;
+  sint32 x = 1;
+  sint32 y = 2;
+  uint32 color = 3;
 }
 
-// Many scattered pixels changing at once, as one frame rather than one frame
-// each. A Fill covers a rectangle; this covers everything that is not one - a
-// moderator rollback, a mode's sweep, and the ordinary flow of placements,
-// which are coalesced into one of these per tick.
+// A group of pixel changes in one message.
 message Batch {
-    repeated Pixel pixels = 1;
+  repeated Pixel pixels = 1;
 }
 
 message Fill {
-    sint32 start_x = 1;
-    sint32 start_y = 2;
-    sint32 end_x = 3;
-    sint32 end_y = 4;
-    uint32 color = 5;
+  sint32 start_x = 1;
+  sint32 start_y = 2;
+  sint32 end_x = 3;
+  sint32 end_y = 4;
+  uint32 color = 5;
 }

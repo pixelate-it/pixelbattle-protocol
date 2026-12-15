@@ -3,29 +3,12 @@ syntax = "proto3";
 package common.v1;
 
 message UserState {
-    optional uint64 banned = 1;
+  // Ban identifier.
+  optional uint64 banned = 1;
 
-    // When this connection's placement cooldown runs out, in the server's own
-    // clock (pair it with the envelope's `timestamp` to read it as a duration,
-    // the same way a pixel ack's CooldownData is read).
-    //
-    // Sent once, on connect, and only when a cooldown is actually owed. A
-    // client that has just reloaded has lost whatever countdown it was showing
-    // - the store is in memory - and without this it learns about the wait the
-    // only other way there is: by placing a pixel and being refused. One
-    // wasted click after every refresh.
-    //
-    // Absent means "nothing owed", not "unknown": the server always knows.
-    optional int64 cooldown_until = 2;
+  // Outstanding placement deadline sent on connection, in Unix milliseconds.
+  optional int64 cooldown_until = 2;
 
-    // The `UserRole` (see the app's own enum - not mirrored here, since this
-    // schema is shared with molten's Go side and nothing there reads a
-    // player's role) this account now holds.
-    //
-    // Sent once, the moment an admin changes it, straight to that player's
-    // live socket - a role is read once at connect (`SocketConnection.user`
-    // is fixed at the upgrade, same as every other field on it) and would
-    // otherwise only take effect on that socket's next reconnect. Absent
-    // everywhere else `UserState` is sent, since nothing else changes it.
-    optional uint32 role = 3;
+  // Updated role for this account when its permissions change.
+  optional uint32 role = 3;
 }
