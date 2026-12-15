@@ -27,7 +27,7 @@ message Error {
   }
 }
 
-// Allowed colors encoded as 0x00RRGGBB.
+// Shared by mode updates and placement errors. Colors use 0x00RRGGBB.
 message PaletteData {
   repeated uint32 colors = 1;
 }
@@ -37,7 +37,7 @@ message CooldownData {
   int64 until = 1;
 }
 
-// Current canvas bounds. This shape avoids a circular import with game.proto.
+// Same window as Canvas, with different field numbers retained for compatibility.
 message BoundsData {
   reserved 1;
   reserved "max";

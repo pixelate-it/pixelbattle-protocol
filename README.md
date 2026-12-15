@@ -2,7 +2,8 @@
 
 The client and server pin this repository at the same revision under `proto/`.
 It contains the shared WebSocket messages in `common/v1/` and the TypeScript
-close codes exported from `index.ts`. Recording schemas and server policy
+close codes exported directly from `index.ts`. Import `SocketCloseCode` from
+the submodule root (`@protocol` in both apps). Recording schemas and server policy
 belong to their respective components.
 
 ## Reading a frame
@@ -31,7 +32,9 @@ they carry. An empty list of modes clears active modes only on a full state.
    In the frontend run `pnpm proto:generate`, `pnpm typecheck`,
    `pnpm test` and `pnpm build`. Bindings are generated in the consumers.
 4. Test old and new clients during rolling upgrades. Check close codes and
-   behavioural changes separately. Buf checks protobuf compatibility only.
+   behavioural changes separately. Run `bun run .github/check-close-codes.ts`
+   to check the published numeric values, uniqueness and client range.
+   Buf checks protobuf compatibility only.
 
 ## License
 

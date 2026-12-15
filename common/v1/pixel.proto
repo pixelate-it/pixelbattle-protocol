@@ -6,6 +6,7 @@ package common.v1;
 message Pixel {
   sint32 x = 1;
   sint32 y = 2;
+  // Packed RGB as 0x00RRGGBB.
   uint32 color = 3;
 }
 
@@ -14,10 +15,12 @@ message Batch {
   repeated Pixel pixels = 1;
 }
 
+// Start coordinates are inclusive. End coordinates are exclusive on both axes.
 message Fill {
   sint32 start_x = 1;
   sint32 start_y = 2;
   sint32 end_x = 3;
   sint32 end_y = 4;
+  // Packed RGB as 0x00RRGGBB.
   uint32 color = 5;
 }

@@ -19,10 +19,15 @@ jobs:
       - uses: bufbuild/buf-action@v1
         with:
           setup_only: true
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4"
+      - run: bun run .github/check-close-codes.ts
       - run: buf format --exit-code
       - run: buf lint
       - run: buf build
-      - if: github.event_name == 'pull_request'
+      - name: Check compatibility with the base revision
+        if: github.event_name == 'pull_request' || github.event.before != '0000000000000000000000000000000000000000'
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: buf breaking --against ".git#ref=$BASE_SHA"

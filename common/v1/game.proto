@@ -16,13 +16,14 @@ enum GameStatus {
 message GameState {
   optional string name = 1;
   optional uint32 cooldown = 2;
-  // Compatibility field for clients predating status.
+  // Legacy flag. True whenever status is not RUNNING, including scheduled games.
   optional bool ended = 3;
   optional uint32 online = 4;
   optional Canvas canvas = 5;
 
   optional GameStatus status = 6;
   optional int64 starts_at = 7;
+  // Omitted on a full state for open-ended games. A heartbeat leaves it unchanged.
   optional int64 ends_at = 8;
 
   // Replace the active list only on a full state.
@@ -41,6 +42,7 @@ message Canvas {
 
   // Retired origin offsets.
   reserved 3, 4;
+  reserved "origin_x", "origin_y";
 
   // Top-left corner in signed world coordinates.
   sint32 min_x = 5;
